@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ForestSight AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#edf1ee;--card:#fbfcfb;--ink:#14211c;--mut:#566860;--line:#cfd9d3;--sp:#1f5a46;--cut:#d9631e;--grow:#17868c;--flat:#aebbb4;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1612;--card:#15211b;--ink:#e6eee9;--mut:#9bb0a5;--line:#2a3b32;--sp:#5fb995;--cut:#ee8442;--grow:#3fc0c6;--flat:#53655c;--on:#0e1612}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1612;--card:#15211b;--ink:#e6eee9;--mut:#9bb0a5;--line:#2a3b32;--sp:#5fb995;--cut:#ee8442;--grow:#3fc0c6;--flat:#53655c;--on:#0e1612}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;line-height:1.1;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,6vw,3.6rem);font-weight:700;max-width:18ch}
+h2{font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:700;margin-bottom:.5rem}
+h3{font-size:1.1rem;font-weight:700;margin-bottom:.25rem}
+p{margin:0 0 .8rem;max-width:62ch}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px}
+.logo{font:700 1.2rem "Bricolage Grotesque",sans-serif;display:flex;align-items:center;gap:8px}
+nav a{color:var(--mut);text-decoration:none;margin-left:16px;font-size:.92rem}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+:focus-visible{outline:3px solid var(--grow);outline-offset:2px}
+.hero{padding:20px 0 28px}
+.hero p{color:var(--mut);font-size:1.1rem;margin-top:14px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin-top:22px}
+@media (max-width:900px){.app{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:8px 12px;font:inherit;font-size:.9rem;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--sp);color:var(--on);font-weight:600}
+label{font-size:.9rem;color:var(--mut)}
+input[type=range]{accent-color:var(--sp);vertical-align:middle;width:150px}
+.mapbox{overflow-x:auto}
+svg.map{width:100%;height:auto;aspect-ratio:1.4;min-width:420px;display:block}
+.prov{fill:var(--bg);stroke:var(--flat);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;transition:opacity .3s}
+.prov:hover{fill:var(--line)}
+.prov.nu{cursor:default;opacity:.5;pointer-events:none}
+.zoomed .prov:not(.on){opacity:.4}
+.ln{fill:none;stroke:var(--ink);stroke-width:1;opacity:.45;vector-effect:non-scaling-stroke;pointer-events:none}
+.ln.on{stroke-width:2.5;opacity:1}
+.cell{cursor:pointer;stroke:var(--card);stroke-width:1.5;vector-effect:non-scaling-stroke;transition:fill .25s}
+.cell.flag{stroke:var(--ink);stroke-width:2.2}
+.cell.sel{stroke:var(--grow);stroke-width:3.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat b{display:block;font:700 1.6rem "Bricolage Grotesque",sans-serif;line-height:1.1}
+.stat span{font-size:.8rem;color:var(--mut)}
+.side{display:flex;flex-direction:column;gap:16px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:.92rem}
+dt{color:var(--mut)}dd{margin:0;text-align:right;font-weight:500}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.8rem;font-weight:600;color:#fff}
+ol.q{list-style:none;margin:0;padding:0}
+ol.q li button{width:100%;display:flex;justify-content:space-between;gap:8px;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;font:inherit;font-size:.9rem;color:var(--ink);cursor:pointer}
+ol.q li:first-child button{border-top:0}
+ol.q li button:hover{background:var(--bg)}
+.sec{padding:44px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+.grid .card p{color:var(--mut);font-size:.94rem;margin:0}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px;align-items:end}
+.calc input[type=number]{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.big{font:700 clamp(1.8rem,5vw,2.8rem) "Bricolage Grotesque",sans-serif;color:var(--sp)}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;margin-top:18px;border-left:3px solid var(--sp)}
+.road div{padding:2px 16px 18px}
+.grid a{color:var(--sp)}
+select{font:inherit;font-size:.9rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem}
+th,td{padding:7px 8px;border-top:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut);border-top:0}
+tr.on td{background:var(--bg);font-weight:600}
+.mix{display:flex;height:10px;border-radius:5px;overflow:hidden;min-width:90px}
+.mix i{display:block}
+.src{font-size:.82rem;color:var(--mut);max-width:80ch;margin-top:12px}
+.kpi b{font:700 1.5rem "Bricolage Grotesque",sans-serif;color:var(--sp);display:block}
+.btn{background:var(--sp);color:var(--on);border:0;border-radius:8px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+textarea{width:100%;min-height:150px;margin:12px 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.price{font:700 1.8rem "Bricolage Grotesque",sans-serif;color:var(--sp)}
+.price small{font:400 .85rem "Public Sans",sans-serif;color:var(--mut)}
+details{margin-top:10px;font-size:.92rem}summary{cursor:pointer;font-weight:600}
+nav{flex-wrap:wrap}
+.note{font-size:.85rem;color:var(--mut);margin-top:30px;padding:16px 0 28px;border-top:1px solid var(--line)}
+button.th{background:none;border:1px solid var(--line);border-radius:8px;color:var(--mut);padding:6px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 5 14h4l-4 7h16l-4-7h4z" fill="var(--sp)"/><rect x="11.5" y="20" width="3" height="5" fill="var(--sp)"/></svg>ForestSight AI</div>
+  <div><a href="#data">Data</a><a href="#how">How it works</a><a href="#roi">Savings</a><a href="#try">Try it</a><a href="#market">Market</a><a href="#biz">Pricing</a><a href="#sources">Sources</a><a href="#plan">Roadmap</a><button class="th" id="theme" type="button">Theme</button></div>
+</nav>
+
+<header class="hero">
+  <h1>Know which stands have changed before you send the crew.</h1>
+  <p>ForestSight AI compares your existing forest inventory with current satellite and LiDAR data, then ranks the stands that need a field visit. The map below is a working demo on simulated data: slide the threshold, switch layers, and select a stand.</p>
+
+  <div class="app">
+    <div class="card">
+      <div class="bar">
+        <label>Region <select id="reg"></select></label> <button class="th" id="back" type="button" hidden>← All of Canada</button>
+        <label>Inventory age <output id="iv">20</output> yr <input id="iage" type="range" min="1" max="30" value="20"></label>
+        <div class="seg" role="group" aria-label="Map layer">
+          <button type="button" data-l="change" aria-pressed="true">Change vs. inventory</button>
+          <button type="button" data-l="vol" aria-pressed="false">Estimated volume</button>
+          <button type="button" data-l="age" aria-pressed="false">Inventory age</button>
+        </div>
+        <label>Flag changes above <output id="thv">15</output>% <input id="thr" type="range" min="5" max="40" value="15"></label>
+      </div>
+      <div class="mapbox"><svg class="map" id="map" viewBox="0 0 700 500" role="img" aria-label="Map of Canada with sample forest stands"></svg></div>
+      <div class="legend" id="legend"></div>
+      <p class="src" id="hint"></p>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><b id="s1">0</b><span>stands flagged</span></div>
+          <div class="stat"><b id="s2">0</b><span>ha to inspect</span></div>
+          <div class="stat"><b id="s3">0%</b><span>area spared</span></div>
+        </div>
+        <h3>Stand details</h3>
+        <div id="detail"></div>
+      </div>
+      <div class="card">
+        <h3>Inspection priority</h3>
+        <p style="font-size:.85rem;color:var(--mut)">Largest change times area, first.</p>
+        <ol class="q" id="queue"></ol>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="how">
+  <h2>From disconnected data to a ranked work list</h2>
+  <p>Many Canadian inventories are more than 20 years old. Satellite and LiDAR data exist, but raw data is not a decision. ForestSight sits between the two.</p>
+  <div class="grid">
+    <div class="card"><h3>1. Connect what you have</h3><p>Upload the current inventory, field plots, and harvest records. Add satellite imagery, LiDAR, weather, and terrain layers.</p></div>
+    <div class="card"><h3>2. Detect change</h3><p>Models compare each stand with its inventory record and flag growth, harvest, or disturbance, with a confidence score.</p></div>
+    <div class="card"><h3>3. Prioritize fieldwork</h3><p>Crews visit the stands where the data disagrees most. Their measurements feed back in and retrain the model.</p></div>
+    <div class="card"><h3>4. Update the plan</h3><p>Revised volume and age estimates go into harvest planning, equipment deployment, and mill matching.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="data">
+  <h2>Real numbers behind the model</h2>
+  <p>The map now runs on figures from The State of Canada’s Forests: Annual Report 2025 (Natural Resources Canada). Region sets the mix of causes. National rates set how much changes as an inventory ages.</p>
+  <div class="grid">
+    <div class="card kpi"><b>368.7M ha</b><p>of forest land in 2024. Average standing volume of about 133 m³/ha calibrates the map (49 billion m³ ÷ forest area).</p></div>
+    <div class="card kpi"><b>669,812 ha</b><p>harvested in 2023, about 0.2% of forest. Planting and seeding covered 414,878 ha.</p></div>
+    <div class="card kpi"><b>5.37M ha</b><p>burned in 2024, almost double the 25-year average of 2.9M ha.</p></div>
+    <div class="card kpi"><b>11.6M ha</b><p>with insect defoliation or beetle-killed trees in 2023.</p></div>
+    <div class="card kpi"><b>25 years</b><p>age of the National Forest Inventory, now in its second remeasurement. The next national point value is due in 2027.</p></div>
+    <div class="card kpi"><b>114.9M m³</b><p>of industrial roundwood harvested in 2023 against a sustainable supply of about 210M m³.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>How fast does an inventory go stale?</h3>
+    <p id="decaytxt" style="color:var(--mut);font-size:.92rem"></p>
+    <svg id="decay" viewBox="0 0 600 195" style="width:100%;height:auto;min-width:360px" role="img" aria-label="Share of area changed versus inventory age"></svg>
+  </div>
+  <div class="card" style="margin-top:14px;overflow-x:auto">
+    <h3>Disturbance by jurisdiction</h3>
+    <table id="tbl"></table>
+    <p class="src">Mix bar: harvest (green), fire (orange), insects (teal). Selected region is highlighted and drives the map.</p>
+  </div>
+  <p class="src">Modelling assumptions: stands are changed by harvest, fire, or lasting insect damage at the national rate (2023 harvest plus the 25-year average burn plus one fifth of insect-affected area, an assumption of ours, not the report’s). Regrowth and repeat disturbance are ignored. Fire figures are for 2024, a severe year. The report lists wood volume as 51,074M m³ in its summary table, but that is the 2017 value; its text and 2023 series give about 49,000M m³, which we use.</p>
+</section>
+
+<section class="sec" id="roi">
+  <h2>What could a smarter survey save?</h2>
+  <p>This uses the share of area flagged on the map above. Rates are placeholders; replace them with your own.</p>
+  <div class="card">
+    <div class="calc">
+      <div><label for="area">Managed area (ha)</label><input id="area" type="number" value="250000" min="0"></div>
+      <div><label for="cost">Field survey cost ($ per ha)</label><input id="cost" type="number" value="12" min="0"></div>
+      <div><label for="fee">Platform fee ($ per year)</label><input id="fee" type="number" value="150000" min="0"></div>
+      <div><label>Net saving per survey cycle</label><div class="big" id="net">$0</div></div>
+    </div>
+    <p id="roitxt" style="color:var(--mut);margin:12px 0 0;font-size:.9rem"></p>
+  </div>
+</section>
+
+<section class="sec" id="sources">
+  <h2>Public sources to connect</h2>
+  <p>The Canada.ca Forests page is a directory of federal programs and reports. It has no stand-level numbers, so the demo map stays simulated. These are the sources it points to that ForestSight could draw on.</p>
+  <div class="grid">
+    <div class="card"><h3><a href="http://www.nrcan.gc.ca/forests/report/16496">The State of Canada’s Forests</a></h3><p>National annual report. Use it to benchmark totals and check the demo against published figures.</p></div>
+    <div class="card"><h3><a href="http://cfs.nrcan.gc.ca/publications?lang=en_CA">Canadian Forest Service publications</a></h3><p>Research on inventory methods and forest modelling. Useful for validating the change-detection approach.</p></div>
+    <div class="card"><h3><a href="http://www.nrcan.gc.ca/forests/measuring-reporting/classification/13209">Canadian forest ecosystem classification</a></h3><p>Criteria and indicators for biodiversity, forest health, and sustainable development. A starting point for stand categories.</p></div>
+    <div class="card"><h3><a href="http://www.exoticpests.gc.ca/home">Forest invasive alien species</a></h3><p>Prevention strategies for insects, micro-organisms, and plants. Context for the “possible disturbance” flag.</p></div>
+    <div class="card"><h3><a href="https://www.canada.ca/en/services/environment/natural-resources/forests/deforestation.html">Deforestation</a></h3><p>Defines permanent change from forest to another land use. Helps separate harvest from land conversion.</p></div>
+    <div class="card"><h3><a href="http://www.nrcan.gc.ca/forests/resources/13507">Forest resources</a></h3><p>Programs, research centres, projects, and publications from the Canadian Forest Service.</p></div>
+  </div>
+  <p style="color:var(--mut);font-size:.9rem;margin-top:14px">For real inventory inputs, the Natural Resources Canada pages on enhanced forest inventory, multiple data sources, and airborne LiDAR in your brief’s references are the better place to look.</p>
+</section>
+
+<section class="sec" id="try">
+  <h2>Try the change-detection prototype</h2>
+  <p>Paste or upload a CSV with four columns: stand_id, area_ha, inventory_volume_m3_ha, observed_volume_m3_ha. The rule is transparent: a record is flagged when its observed volume differs from the inventory by more than your threshold. Results are indicators for professional review, not confirmed measurements. Your data stays in your browser.</p>
+  <div class="card">
+    <div class="bar"><button class="th" id="csample" type="button">Load sample data</button><label>Upload CSV <input id="csvf" type="file" accept=".csv,text/csv,text/plain"></label><label>Flag differences above <output id="ctv">20</output>% <input id="cth" type="range" min="5" max="50" value="20"></label></div>
+    <textarea id="csv" aria-label="CSV data" spellcheck="false"></textarea>
+    <button class="btn" id="crun" type="button">Analyze</button>
+    <div id="cout"></div>
+  </div>
+</section>
+
+<section class="sec" id="market">
+  <h2>Built first for Ontario</h2>
+  <p>We start with small and medium-sized private forestry operators and independent forest-management consultants in Ontario. Large corporations and governments come later, because their procurement, integration, and security demands are a heavier lift for a new company.</p>
+  <div class="grid">
+    <div class="card"><h3>Private forestry operators</h3><p>Small and medium-sized businesses that manage timber but cannot build their own analytics.</p></div>
+    <div class="card"><h3>Forest-management consultants</h3><p>Independent consultants responsible for inventory and management planning.</p></div>
+    <div class="card"><h3>Smaller organizations</h3><p>Groups that manage timber resources without the budget for advanced internal systems.</p></div>
+    <div class="card"><h3>Who decides</h3><p>Forestry managers, operations managers, inventory specialists, and business owners.</p></div>
+  </div>
+  <p class="src">Expected needs: easier access to existing forest data, less time reviewing separate datasets, spotting where conditions changed, more efficient inspection planning, better visualization, and more confidence in decisions. These are assumptions until customer interviews confirm them.</p>
+  <h3 style="margin-top:22px">How we compare</h3>
+  <div class="card" style="overflow-x:auto;margin-top:10px">
+    <table style="min-width:640px">
+      <tr><th>Competitor</th><th style="text-align:left">What they offer</th><th style="text-align:left">Strength</th><th style="text-align:left">Where ForestSight differs</th></tr>
+      <tr><td>Trimble</td><td style="text-align:left">Integrated forestry operations and management (Land Resource Manager)</td><td style="text-align:left">Established, end-to-end workflows and spatial data</td><td style="text-align:left">Specialized inventory-change analysis that complements it</td></tr>
+      <tr><td>Esri ArcGIS</td><td style="text-align:left">General GIS and spatial analytics</td><td style="text-align:left">Advanced mapping, wide industry presence</td><td style="text-align:left">Simplified forestry workflow with no GIS setup</td></tr>
+      <tr><td>Forest Metrix</td><td style="text-align:left">Timber cruising and inventory reporting</td><td style="text-align:left">Forestry-specific, field data collection, public pricing of US$59 to US$119 a month</td><td style="text-align:left">Combines multiple existing data sources</td></tr>
+    </table>
+  </div>
+  <p class="src">This differentiation is a hypothesis to test with customers and product comparisons.</p>
+</section>
+
+<section class="sec" id="biz">
+  <h2>Business model</h2>
+  <p>Software as a service: a recurring monthly fee, with no satellites, aircraft, or LiDAR equipment to own. These prices are hypotheses for customer testing, not validated market prices.</p>
+  <div class="grid">
+    <div class="card"><h3>Starter</h3><div class="price">$299 <small>CAD / month</small></div><p>For smaller forestry operators. Basic data integration, mapping, and change alerts.</p></div>
+    <div class="card"><h3>Professional</h3><div class="price">$799 <small>CAD / month</small></div><p>For consultants and growing operators. More data capacity, advanced reporting, and multiple project areas.</p></div>
+    <div class="card"><h3>Enterprise</h3><div class="price">Custom</div><p>For larger organizations. Custom integrations, more users, larger datasets, and dedicated support.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Revenue scenario</h3>
+    <div class="calc">
+      <div><label for="ns">Starter customers</label><input id="ns" type="number" value="5" min="0"></div>
+      <div><label for="np">Professional customers</label><input id="np" type="number" value="3" min="0"></div>
+      <div><label>Monthly recurring revenue</label><div class="big" id="mrr">$0</div></div>
+      <div><label>After $550 operating costs</label><div class="big" id="rem">$0</div></div>
+    </div>
+    <p class="src">Illustrative only, not a sales forecast. The remainder is before taxes, development labour, customer acquisition, and other unlisted costs. Two Starter subscriptions ($598) would cover the $550 monthly operating costs.</p>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Development costs</h3><table style="min-width:0">
+      <tr><td>Prototype interface and dashboard</td><td>$2,000</td></tr><tr><td>Data integration and processing</td><td>$3,000</td></tr><tr><td>Cloud infrastructure and hosting</td><td>$600</td></tr><tr><td>Mapping and software tools</td><td>$600</td></tr><tr><td>Testing and data validation</td><td>$1,000</td></tr><tr><td>Miscellaneous</td><td>$800</td></tr><tr class="on"><td>Total (CAD)</td><td>$8,000</td></tr></table>
+      <p class="src">A lean six-month, student-led scenario using open-source tools. A commercial-grade platform would cost much more, especially for advanced AI, cybersecurity, forestry validation, and large-scale data processing.</p></div>
+    <div class="card"><h3>Monthly operating costs</h3><table style="min-width:0">
+      <tr><td>Cloud hosting and storage</td><td>$150</td></tr><tr><td>Data processing and APIs</td><td>$200</td></tr><tr><td>Software subscriptions</td><td>$50</td></tr><tr><td>Website and administration</td><td>$50</td></tr><tr><td>Maintenance and miscellaneous</td><td>$100</td></tr><tr class="on"><td>Total (CAD)</td><td>$550</td></tr></table>
+      <p class="src">Planning assumptions, not supplier quotes. They will grow with customers and data volume.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="plan">
+  <h2>Roadmap and validation</h2>
+  <p>We grow in stages and commit more money only once customers show real demand.</p>
+  <div class="road">
+    <div><h3>1. Prototype</h3><p>Dashboard and basic data integration.</p></div>
+    <div><h3>2. Testing</h3><p>Sample forestry datasets and mapping, to find technical limits.</p></div>
+    <div><h3>3. Customer validation</h3><p>Interview potential customers on demand and willingness to pay.</p></div>
+    <div><h3>4. Pilot project</h3><p>Work with one forestry organization and compare results with professional observations.</p></div>
+    <div><h3>5. Refinement</h3><p>Improve accuracy and usability.</p></div>
+    <div><h3>6. Commercialization</h3><p>Introduce subscription plans and begin generating revenue.</p></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Customer interviews</h3><p>Five to ten private forestry owners, consultants, operations managers, and inventory specialists.</p>
+      <details><summary>Interview questions</summary><ol><li>How often do you update your forest inventory?</li><li>What software do you use to manage forest data?</li><li>How much time goes into collecting and interpreting data from different sources?</li><li>What limits your current inventory process most?</li><li>Would a platform that combines existing data and flags likely changes be useful?</li><li>Which features would matter most?</li><li>Would your organization consider paying for it?</li><li>What monthly price would be reasonable?</li></ol></details></div>
+    <div class="card"><h3>Pilot project</h3><p>One organization, one defined management area. We compare its inventory with updated data and measure the accuracy of flagged changes, ease of uploading data, usefulness of the dashboard, time needed to interpret results, and overall satisfaction.</p></div>
+    <div class="card"><h3>Targets</h3><table style="min-width:0"><tr><td>Customer interviews</td><td>5 to 10</td></tr><tr><td>Pilot organizations</td><td>1</td></tr><tr><td>Data upload</td><td>Sample upload works</td></tr><tr><td>Change detection</td><td>Flags predefined test cases</td></tr><tr><td>Dashboard</td><td>All core functions work</td></tr><tr><td>Customer interest</td><td>1 willing pilot</td></tr></table><p class="src">Development targets, not results achieved.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="risks">
+  <h2>Risks we are planning for</h2>
+  <div class="grid">
+    <div class="card"><h3>Data availability</h3><p>Organizations use different formats and systems, so integration may be hard.</p></div>
+    <div class="card"><h3>Data accuracy</h3><p>AI estimates can be wrong if the underlying data is incomplete or outdated.</p></div>
+    <div class="card"><h3>Customer adoption</h3><p>Customers may already have systems and resist adding another platform.</p></div>
+    <div class="card"><h3>Competition</h3><p>Established providers have more money, expertise, and industry relationships.</p></div>
+    <div class="card"><h3>Development costs</h3><p>Reliable analytics may need more funding and skill than we expect.</p></div>
+    <div class="card"><h3>Professional validation</h3><p>Forestry experts must review outputs before they influence operational decisions.</p></div>
+  </div>
+  <p class="src">Our response: a limited prototype, customer interviews, transparent confidence indicators, and a controlled pilot. ForestSight supports forestry professionals and does not replace them.</p>
+</section>
+
+<p class="note">Individual stands, the sample CSV, and savings are simulated and are not real forest data. Prices and costs are planning assumptions, not quotes. Their average volume, disturbance rates, and regional cause mix are calibrated to The State of Canada’s Forests: Annual Report 2025 (Natural Resources Canada, Open Government Licence – Canada).</p>
+</div>
+
+<script>
+(function(){
+var seed=42;function R(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}
+var C=14,RW=9,S=50,st=[],vmin,vmax;
+var layer="change",th=15,sel=null,$=function(i){return document.getElementById(i)};
+/* State of Canada's Forests 2025 (NRCan). reg: name, ha harvested 2023, ha burned 2024, ha insect-affected 2023 */
+var D={forest:368672267,harvest:669812,fireAvg:2900000,insect:11596888,vol:49000e6,
+ reg:{CA:["Canada",669812,5374344,11596888],BC:["British Columbia",91999,1081259,3173491],AB:["Alberta",105527,785832,555902],SK:["Saskatchewan",24389,936746,67486],MB:["Manitoba",9091,237346,845229],ON:["Ontario",114172,90599,2485582],QC:["Québec",219809,265200,3210000],NB:["New Brunswick",72959,294,7600],NS:["Nova Scotia",21182,50,167559],NL:["Newfoundland and Labrador",7654,68080,73356],PE:["Prince Edward Island",2551,18,1],YT:["Yukon",230,209877,5682],NT:["Northwest Territories",249,1699043,1005000]}};
+/* Simplified, hand-drawn outlines [lon,lat,...]. Schematic only, not survey-accurate. */
+var GEO={BC:[[-136.5,60,-120,60,-120,55,-118.9,53.9,-118,52.9,-116.5,51.8,-115.6,51.2,-114.7,49.6,-114.06,49,-123.1,49,-123.2,49.5,-124.8,50,-127,51,-128.3,52.5,-129.8,54,-130.6,54.8,-130,55.9,-131.8,56.8,-133.3,58.3,-135.2,59.6],[-123.4,48.4,-125,48.8,-126.5,49.7,-128.2,50.7,-127.5,50.9,-125.5,50.3,-124,49.3,-123.3,48.9]],
+ AB:[[-120,60,-110,60,-110,49,-114.06,49,-114.7,49.6,-115.6,51.2,-116.5,51.8,-118,52.9,-118.9,53.9,-120,55]],
+ SK:[[-110,60,-102,60,-102,54,-101.4,52,-101.4,49,-110,49]],
+ MB:[[-102,60,-94.8,60,-94.8,59,-93,58,-90.5,57.2,-89,56.8,-91.5,55,-95.15,53,-95.15,49,-101.4,49,-101.4,52,-102,54]],
+ ON:[[-95.15,49,-95.15,53,-91.5,55,-89,56.8,-87.5,56,-85,55.3,-82.3,55.15,-82.2,53,-80.6,51.3,-79.5,51.3,-79.5,48.5,-79.4,47.4,-77.5,46.2,-76,45.6,-74.5,45.5,-74.7,45,-76.3,44.1,-77.5,43.9,-79.4,43.6,-79,43.2,-80,42.6,-82.5,42.2,-83.1,42.1,-82.5,43,-81.7,43.6,-81.4,44.9,-80.5,45.5,-81.5,45.9,-83.8,46,-84.5,46.5,-84.8,47.2,-86.5,48.7,-89.3,48,-92,48.3,-94.6,48.7]],
+ QC:[[-79.5,51.3,-79.5,48.5,-79.4,47.4,-77.5,46.2,-76,45.6,-74.5,45.5,-74.7,45,-71.5,45,-70.9,45.3,-70.3,45.9,-70,46.7,-69.2,47.45,-68.4,47.3,-67.8,47.07,-66.9,48,-65.5,48.2,-64.3,48.8,-65,49.2,-67,49.3,-64.5,50.2,-60,50.2,-57.1,51.4,-60,51.9,-64,52.2,-66.5,52.5,-64,53.8,-61,56,-63,57.5,-64.4,60.3,-65.5,60.2,-69.6,60.3,-70,61,-73,62,-75.5,62.3,-77.5,62.4,-78,60,-77.5,59,-76.8,57.5,-77.5,56.6,-78.6,55.5,-79,54.5,-78.8,53.5,-78.7,52.5]],
+ NB:[[-66.9,48,-67.8,47.07,-67.8,45.7,-67.4,45.2,-66.9,44.9,-66,45.2,-64.9,45.7,-64.4,46.3,-64.8,47,-64.7,47.8,-65.6,47.9]],
+ NS:[[-64.9,45.7,-66,44.7,-66.1,43.8,-65.3,43.5,-63.6,44.5,-61.9,45.1,-60,45.9,-60.4,47,-61.3,46.2,-61.4,45.6,-62.5,45.7,-64,45.8]],
+ PE:[[-64.4,46.4,-63,46.4,-62,46.4,-62,46.6,-63.8,47,-64.4,46.7]],
+ NL:[[-64.4,60.3,-62.6,60.4,-62.3,59,-61.5,57.5,-60,55.6,-58,54.5,-56,53.5,-55.7,52,-57.1,51.4,-60,51.9,-64,52.2,-66.5,52.5,-64,53.8,-61,56,-63,57.5],[-59.3,47.6,-57,47.6,-55.5,46.9,-53.8,46.6,-52.7,47.5,-53.5,48.9,-54.2,49.6,-55.4,50,-55.4,51.6,-57,51,-58.6,50,-59.3,48.6]],
+ YT:[[-141,69.65,-141,60.3,-139.1,60.35,-136.5,60,-124,60,-123.8,61.5,-126,63.5,-128.5,65.5,-132,66.8,-135.5,68.3,-136.5,68.9,-138.5,69.2]],
+ NT:[[-124,60,-102,60,-102.5,63,-106.5,65,-110.5,66.8,-115.5,67.8,-118,68.4,-122,69.3,-126,69.5,-130,70,-133,69.5,-136.5,68.9,-135.5,68.3,-132,66.8,-128.5,65.5,-126,63.5,-123.8,61.5]],
+ NU:[[-102,60,-94.8,60,-92,62.8,-88,64.2,-85,66.5,-82,69.5,-90,72,-100,69.5,-108,68.5,-115.5,67.8,-110.5,66.8,-106.5,65,-102.5,63]]};
+function proj(lo,la){var r=Math.PI/180,p1=49*r,p2=77*r,n=Math.log(Math.cos(p1)/Math.cos(p2))/Math.log(Math.tan(Math.PI/4+p2/2)/Math.tan(Math.PI/4+p1/2)),F=Math.cos(p1)*Math.pow(Math.tan(Math.PI/4+p1/2),n)/n,r0=F/Math.pow(Math.tan(Math.PI/4+63*r/2),n),rho=F/Math.pow(Math.tan(Math.PI/4+la*r/2),n),th=n*(lo+96)*r;return[rho*Math.sin(th),rho*Math.cos(th)-r0]}
+var PJ={};Object.keys(GEO).forEach(function(k){PJ[k]=GEO[k].map(function(f){var o=[];for(var i=0;i<f.length;i+=2){var q=proj(f[i],f[i+1]);o.push([+(q[0]*1000).toFixed(1),+(q[1]*1000).toFixed(1)])}return o})});
+function path(r){return"M"+r.map(function(p){return p.join(",")}).join("L")+"Z"}
+function pip(x,y,p){var n=false;for(var i=0,j=p.length-1;i<p.length;j=i++){if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])n=!n}return n}
+function ar(p){var s=0;for(var i=0,j=p.length-1;i<p.length;j=i++)s+=p[j][0]*p[i][1]-p[i][0]*p[j][1];return Math.abs(s/2)}
+function bb(ks){var b=[1e9,1e9,-1e9,-1e9];ks.forEach(function(k){PJ[k].forEach(function(r){r.forEach(function(p){b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])})})});return b}
+var cur=null;function tween(t){var f=cur||t,t0=performance.now();(function step(n){var k=Math.min(1,(n-t0)/450),e=k*(2-k);cur=f.map(function(v,i){return v+(t[i]-v)*e});$("map").setAttribute("viewBox",cur.join(" "));if(k<1)requestAnimationFrame(step)})(t0)}
+function buildMap(){var h='<defs><clipPath id="cp"></clipPath></defs>';
+  Object.keys(PJ).forEach(function(k){h+=PJ[k].map(function(r){return'<path class="prov'+(D.reg[k]?'':' nu')+'" '+(D.reg[k]?'data-k="'+k+'" ':'')+'d="'+path(r)+'"><title>'+(D.reg[k]?D.reg[k][0]:"Nunavut")+'</title></path>'}).join("")});
+  $("map").innerHTML=h+'<g id="cells" clip-path="url(#cp)"></g><g id="ol"></g>'}
+function view(key){
+  var ks=key=="CA"?Object.keys(PJ):[key],bx=bb(ks),w=bx[2]-bx[0],h=bx[3]-bx[1];
+  if(w/h<1.4)w=h*1.4;else h=w/1.4;w*=1.1;h*=1.1;
+  tween([(bx[0]+bx[2])/2-w/2,(bx[1]+bx[3])/2-h/2,w,h]);
+  $("cp").innerHTML=ks.filter(function(k){return D.reg[k]}).map(function(k){return PJ[k].map(function(r){return'<path d="'+path(r)+'"/>'}).join("")}).join("");
+  $("ol").innerHTML=Object.keys(PJ).map(function(k){return PJ[k].map(function(r){return'<path class="ln'+(k==key?' on':'')+'" d="'+path(r)+'"/>'}).join("")}).join("");
+  document.querySelectorAll(".prov").forEach(function(p){p.classList.toggle("on",p.dataset.k==key)});
+  $("map").classList.toggle("zoomed",key!="CA");$("back").hidden=key=="CA";
+  $("hint").textContent=key=="CA"?"Click a province or territory to zoom in. Each square is a sample stand.":"Click a stand for details. Click a neighbouring province to switch."}
+function chg(n){return 1-Math.pow(1-(D.harvest+D.fireAvg+D.insect*.2)/D.forest,n)}
+function gen(){
+  seed=42;st=[];var key=$("reg").value,ag=+$("iage").value,ks=key=="CA"?Object.keys(PJ).filter(function(k){return D.reg[k]}):[key],rs=[],A=0,N=key=="CA"?150:110;
+  ks.forEach(function(k){PJ[k].forEach(function(p){rs.push([k,p]);A+=ar(p)})});
+  var bx=bb(ks),s0=Math.sqrt(A/N),a=R()*6,b=R()*6,e=R()*6;
+  for(var r=0;r<Math.ceil((bx[3]-bx[1])/s0);r++)for(var c=0;c<Math.ceil((bx[2]-bx[0])/s0);c++){
+    var x=bx[0]+(c+.5)*s0,y=bx[1]+(r+.5)*s0,hit=null;
+    rs.forEach(function(q){if(!hit&&pip(x,y,q[1]))hit=q[0]});
+    if(!hit)continue;
+    var age=20+R()*90;
+    st.push({id:String.fromCharCode(65+r%26)+(c+1),reg:hit,x:x-s0*.46,y:y-s0*.46,w:s0*.92,area:40+R()*120,age:age,inv:D.vol/D.forest*(.5+.9*age/110)*(.85+.3*R()),d:(R()-.5)*12,type:"stable",nz:Math.sin(c*.7+a)*Math.cos(r*.9+b)+Math.sin((c+r)*.45+e)+R()*.7})}
+  st.slice().sort(function(p,q){return p.nz-q.nz}).slice(0,Math.round(chg(ag)*st.length)).forEach(function(s){var g=D.reg[s.reg],wh=g[1],wf=g[2],wi=g[3]*.2,u=R()*(wh+wf+wi);
+    if(u<wh){s.type="harvest";s.d=-(45+R()*40)}else if(u<wh+wf){s.type="fire";s.d=-(55+R()*40)}else{s.type="disturb";s.d=-(20+R()*25)}});
+  st.forEach(function(s){if(s.type=="stable"&&R()<.08){s.type="growth";s.d=12+R()*18}s.est=s.inv*(1+s.d/100);s.conf=.6+R()*.35});
+  vmin=Math.min.apply(0,st.map(function(s){return s.est}));vmax=Math.max.apply(0,st.map(function(s){return s.est}));
+  sel=0;st.forEach(function(s,i){if(Math.abs(s.d)*s.area>Math.abs(st[sel].d)*st[sel].area)sel=i});
+  view(key);draw();data(ag)}
+function data(ag){
+  var k=$("reg").value;
+  $("tbl").innerHTML='<tr><th>Jurisdiction</th><th>Harvested ha</th><th>Burned ha</th><th>Insect ha</th><th>Cause mix</th></tr>'+Object.keys(D.reg).map(function(q){var g=D.reg[q],t=g[1]+g[2]+g[3]*.2,f=function(x){return Math.round(x/t*100)};
+    return'<tr'+(q==k?' class="on"':'')+'><td>'+g[0]+'</td><td>'+g[1].toLocaleString()+'</td><td>'+g[2].toLocaleString()+'</td><td>'+g[3].toLocaleString()+'</td><td><div class="mix" title="Harvest '+f(g[1])+'%, fire '+f(g[2])+'%, insects '+f(g[3]*.2)+'%"><i style="width:'+f(g[1])+'%;background:var(--sp)"></i><i style="width:'+f(g[2])+'%;background:var(--cut)"></i><i style="flex:1;background:var(--grow)"></i></div></td></tr>'}).join("");
+  var p=[],i;for(i=0;i<=30;i++)p.push((30+i*18)+","+(170-chg(i)*380).toFixed(1));
+  var mut="style=\"fill:var(--mut);font-size:12px\"",ln="style=\"stroke:var(--line)\"";
+  $("decay").innerHTML='<line x1="30" x2="570" y1="170" y2="170" '+ln+'/><line x1="30" x2="570" y1="94" y2="94" '+ln+'/><line x1="30" x2="570" y1="18" y2="18" '+ln+'/><text x="0" y="98" '+mut+'>20%</text><text x="0" y="22" '+mut+'>40%</text>'+[0,10,20,30].map(function(y){return'<text x="'+(30+y*18)+'" y="188" text-anchor="middle" '+mut+'>'+y+' yr</text>'}).join("")+'<polyline points="'+p.join(" ")+'" fill="none" style="stroke:var(--sp)" stroke-width="3"/><circle cx="'+(30+ag*18)+'" cy="'+(170-chg(ag)*380)+'" r="6" style="fill:var(--cut)"/>';
+  $("decaytxt").textContent="At national average rates, about "+Math.round(chg(ag)*100)+"% of forest area has been harvested, burned, or lastingly damaged by insects "+ag+" years after an inventory. Move the inventory age slider on the map to see it change."}
+var info={harvest:["Likely harvested","var(--cut)","Harvest or clearing appears to have occurred since the inventory. Update volume and confirm boundaries on site. Nationally, planting and seeding covered about 60% as much area as was harvested in 2023."],
+ disturb:["Possible disturbance","var(--cut)","Canopy loss is consistent with pests, wind, or fire. Send a crew to confirm the cause."],
+ growth:["Faster growth","var(--grow)","Stand looks denser than recorded. Volume may be underestimated."],
+ fire:["Likely burned","var(--cut)","Burn scar visible in satellite data. Confirm severity, then plan salvage and replanting."],stable:["Matches inventory","var(--flat)","Satellite and LiDAR readings are close to the inventory record. No visit needed."]};
+function col(s){
+  if(layer=="change"){if(Math.abs(s.d)<th)return"var(--flat)";var m=Math.min(1,Math.abs(s.d)/60);return s.d<0?"hsl(22 "+(70+m*15)+"% "+(62-m*18)+"%)":"hsl(184 70% "+(52-m*14)+"%)"}
+  if(layer=="vol"){var t=(s.est-vmin)/(vmax-vmin);return"hsl(150 "+(30+t*25)+"% "+(88-t*55)+"%)"}
+  var a=Math.min(1,(s.age-20)/90);return"hsl(38 55% "+(88-a*48)+"%)"}
+function flagged(s){return Math.abs(s.d)>=th}
+function draw(){
+  var h="";st.forEach(function(s,i){h+='<rect class="cell'+(flagged(s)?" flag":"")+(sel===i?" sel":"")+'" data-i="'+i+'" x="'+s.x+'" y="'+s.y+'" width="'+s.w+'" height="'+s.w+'" rx="'+(s.w*.12)+'" fill="'+col(s)+'" tabindex="0" role="button" aria-label="Stand '+s.id+', '+Math.round(s.d)+'% change"><title>'+s.id+'</title></rect>'});
+  $("cells").innerHTML=h;
+  var L={change:[["var(--cut)","Loss (harvest or disturbance)"],["var(--grow)","Growth above record"],["var(--flat)","Within threshold"],["var(--card);outline:2px solid var(--ink)","Flagged for inspection"]],
+   vol:[["hsl(150 30% 88%)","Low volume"],["hsl(150 55% 33%)","High volume"]],age:[["hsl(38 55% 88%)","Younger"],["hsl(38 55% 38%)","Older"]]}[layer];
+  $("legend").innerHTML=L.map(function(x){return'<span><i style="background:'+x[0]+'"></i>'+x[1]+'</span>'}).join("");
+  var f=st.filter(flagged),ha=f.reduce(function(a,s){return a+s.area},0),tot=st.reduce(function(a,s){return a+s.area},0);
+  $("s1").textContent=f.length;$("s2").textContent=Math.round(ha).toLocaleString();$("s3").textContent=Math.round((1-ha/tot)*100)+"%";
+  f.sort(function(a,b){return Math.abs(b.d)*b.area-Math.abs(a.d)*a.area});
+  $("queue").innerHTML=f.slice(0,6).map(function(s){return'<li><button type="button" data-i="'+st.indexOf(s)+'"><span>Stand '+s.id+" · "+info[s.type][0]+'</span><b>'+(s.d>0?"+":"")+Math.round(s.d)+'%</b></button></li>'}).join("")||"<li style='font-size:.9rem;color:var(--mut)'>Nothing above the threshold. Lower it to see more stands.</li>";
+  detail();roi(ha/tot)}
+function detail(){
+  if(sel===null){$("detail").innerHTML='<p style="color:var(--mut);font-size:.9rem;margin:8px 0 0">Select a stand on the map or in the list.</p>';return}
+  var s=st[sel],i=info[s.type];
+  $("detail").innerHTML='<span class="tag" style="background:'+i[1]+'">'+i[0]+'</span><dl><dt>Stand</dt><dd>'+s.id+' · '+D.reg[s.reg][0]+'</dd><dt>Area</dt><dd>'+Math.round(s.area)+' ha</dd><dt>Inventory age</dt><dd>'+Math.round(s.age)+' yr</dd><dt>Inventory volume</dt><dd>'+Math.round(s.inv)+' m³/ha</dd><dt>AI estimate</dt><dd>'+Math.round(s.est)+' m³/ha</dd><dt>Change</dt><dd>'+(s.d>0?"+":"")+Math.round(s.d)+'%</dd><dt>Confidence</dt><dd>'+Math.round(s.conf*100)+'%</dd></dl><p style="font-size:.9rem;color:var(--mut);margin:0">'+(flagged(s)?i[2]:"Below your threshold, so it is not on the inspection list.")+'</p>'}
+var share=.3;
+function roi(sh){if(sh!==undefined)share=sh;var a=+$("area").value||0,c=+$("cost").value||0,f=+$("fee").value||0,full=a*c,sp=full*(1-share),net=sp-f;
+  $("net").textContent=(net<0?"-":"")+"$"+Math.abs(Math.round(net)).toLocaleString();
+  $("roitxt").textContent="A full survey costs about $"+Math.round(full).toLocaleString()+". Inspecting only the "+Math.round(share*100)+"% flagged avoids about $"+Math.round(sp).toLocaleString()+", before the $"+f.toLocaleString()+" platform fee."}
+$("map").addEventListener("click",function(e){var t=e.target.closest("[data-i],[data-k]");if(!t)return;var k=t.dataset.k||($("reg").value=="CA"?st[+t.dataset.i].reg:null);if(k&&k!=$("reg").value){$("reg").value=k;gen();return}if(t.dataset.i!==undefined){sel=+t.dataset.i;draw()}});
+$("map").addEventListener("keydown",function(e){if((e.key=="Enter"||e.key==" ")&&e.target.dataset.i){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+$("queue").addEventListener("click",function(e){var t=e.target.closest("[data-i]");if(t){if($("reg").value=="CA"){$("reg").value=st[+t.dataset.i].reg;gen()}else{sel=+t.dataset.i;draw()}}});
+document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){layer=b.dataset.l;document.querySelectorAll(".seg button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});draw()}});
+$("thr").oninput=function(){th=+this.value;$("thv").textContent=th;draw()};
+["area","cost","fee"].forEach(function(i){$(i).oninput=function(){roi()}});
+$("theme").onclick=function(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme=="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark"};
+var SAMPLE="stand_id,area_ha,inventory_volume_m3_ha,observed_volume_m3_ha\nON-101,82,168,161\nON-102,115,190,96\nON-103,64,142,139\nON-104,97,175,231\nON-105,120,205,198\nON-106,58,150,64\nON-107,140,182,176\nON-108,76,160,158\nON-109,103,198,121\nON-110,90,170,166";
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function analyze(){
+  var th=+$("cth").value,rows=[],bad=0;
+  $("csv").value.trim().split(/\r?\n/).forEach(function(l,i){if(!l.trim())return;var p=l.split(",").map(function(x){return x.trim()}),a=+p[1],v=+p[2],o=+p[3];
+    if(i==0&&isNaN(v))return;
+    if(p.length<4||!(v>0)||isNaN(o)||isNaN(a)){bad++;return}
+    rows.push({id:p[0],a:a,v:v,o:o,d:(o-v)/v*100})});
+  if(!rows.length){$("cout").innerHTML='<p style="color:var(--mut)">No valid rows found. Each line needs four comma-separated values.</p>';return}
+  var f=rows.filter(function(r){return Math.abs(r.d)>=th}).sort(function(x,y){return Math.abs(y.d)*y.a-Math.abs(x.d)*x.a}),
+  tot=rows.reduce(function(s,r){return s+r.a},0),ins=f.reduce(function(s,r){return s+r.a},0);
+  $("cout").innerHTML='<div class="stats" style="margin-top:14px"><div class="stat"><b>'+rows.length+'</b><span>records read</span></div><div class="stat"><b>'+f.length+'</b><span>flagged for review</span></div><div class="stat"><b>'+(tot?Math.round(ins/tot*100):0)+'%</b><span>of area ('+Math.round(ins).toLocaleString()+' of '+Math.round(tot).toLocaleString()+' ha)</span></div></div>'+
+   (f.length?'<div style="overflow-x:auto"><table style="min-width:520px"><tr><th>Stand</th><th>Area (ha)</th><th>Inventory</th><th>Observed</th><th>Change</th><th>Level</th><th style="text-align:left">Indicator</th></tr>'+f.map(function(r){var m=Math.abs(r.d),lv=m>=40?"High":m>=30?"Medium":"Low";return'<tr><td>'+esc(r.id)+'</td><td>'+r.a+'</td><td>'+r.v+'</td><td>'+r.o+'</td><td>'+(r.d>0?"+":"")+Math.round(r.d)+'%</td><td>'+lv+'</td><td style="text-align:left">'+(r.d<0?"Possible harvest or canopy loss":"Denser than recorded")+'</td></tr>'}).join("")+'</table></div>':'<p>No records above the threshold.</p>')+
+   '<p class="src">Rule: flag when observed volume (m\u00b3/ha) differs from inventory by at least '+th+'%. Level: High at 40% or more, Medium at 30% or more, otherwise Low. '+(bad?bad+' line(s) could not be read and were skipped. ':'')+'These are indicators for professional review.</p>'}
+$("csample").onclick=function(){$("csv").value=SAMPLE;analyze()};
+$("crun").onclick=analyze;
+$("cth").oninput=function(){$("ctv").textContent=this.value;analyze()};
+$("csvf").onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){$("csv").value=rd.result;analyze()};rd.readAsText(f)};
+function rev(){var m=(+$("ns").value||0)*299+(+$("np").value||0)*799;$("mrr").textContent="$"+m.toLocaleString();$("rem").textContent=(m<550?"-":"")+"$"+Math.abs(m-550).toLocaleString()}
+$("ns").oninput=$("np").oninput=rev;
+$("csv").value=SAMPLE;analyze();rev();
+Object.keys(D.reg).forEach(function(q){var o=document.createElement("option");o.value=q;o.textContent=D.reg[q][0];$("reg").appendChild(o)});
+buildMap();$("back").onclick=function(){$("reg").value="CA";gen()};$("reg").onchange=gen;$("iage").oninput=function(){$("iv").textContent=this.value;gen()};
+gen();
+})();
+</script>
+</body>
+</html>
